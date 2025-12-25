@@ -1,16 +1,40 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Card } from "flowbite-react";
-import { laptopData } from '../services/ModalData';
+// import { laptopData } from '../services/ModalData';
 import { Link, useNavigate } from 'react-router-dom';
 import { productDetails} from '../navigation/constant';
+ import Api from '../services/Api';
+import { useState } from 'react';
 const Product = () => {
   const navigate=useNavigate();
+  const [laptopsData, setLaptopsData] = useState([]);
+   const [loading, setLoading] = useState(true);
   const handeleViewDetails=(id)=>{
     navigate(`/product/${id}`)
   }
+  // 🔥 Fetch data using Axios
+  
+ useEffect(()=>{
+  Api.
+  get('api/laptops')
+  .then((response)=>{
+   
+    setLaptopsData(response.data.data);
+    setLoading(false);
+  }).catch((error)=>{
+    console.error("Error fetching laptop data:", error);
+    setLoading(false);
+  })
+ },[])
+
+    if (loading) {
+    return <p className="text-center text-xl">Loading laptops...</p>;
+  }
+  
   return (
+
    <div className='grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4'>
-  {laptopData.map((item) => (
+  {laptopsData.map((item) => (
     <Card 
       key={item.id} 
       className="max-w-sm shadow-lg rounded-xl overflow-hidden"
@@ -67,6 +91,7 @@ const Product = () => {
     </Card>
   ))}
 </div>
+  
 
   )
 }
